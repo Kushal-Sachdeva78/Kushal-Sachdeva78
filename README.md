@@ -44,7 +44,7 @@ I'm a student in New Delhi who builds robots, energy software and research proto
     <td width="50%" valign="top">
       <a href="https://github.com/Kushal-Sachdeva78/EnerJee"><img src="./assets/projects/enerjee.jpg" alt="EnerJee's home page: the 13 regions on a 3D satellite map of India"></a>
       <h3><a href="https://github.com/Kushal-Sachdeva78/EnerJee">EnerJee</a></h3>
-      <p>Plans solar, wind and battery storage for 13 regions of India, hour by hour, with a linear program solved in the browser (rebuilt December 2026). An earlier version, with a greedy optimiser, won first place at the ShriTeq Hackathon in November 2025.</p>
+      <p>Plans solar, wind and battery storage for 13 regions of India, hour by hour, with a linear program solved in the browser. An earlier version, with a greedy optimiser, won first place at the ShriTeq Hackathon in November 2025.</p>
       <p><a href="https://kushal-sachdeva78.github.io/EnerJee/">Live demo</a> · <a href="https://github.com/Kushal-Sachdeva78/EnerJee">Code</a></p>
     </td>
   </tr>
@@ -115,7 +115,7 @@ The attacker treats a side as the field boundary only when the line ring and the
 </details>
 
 <details>
-<summary><b>Inside EnerJee (December 2026 rebuild)</b></summary>
+<summary><b>Inside EnerJee</b></summary>
 
 - A linear program with 5,380 variables and 4,734 constraints, solved by HiGHS compiled to WebAssembly in a Web Worker and solved again as you move the cost-against-CO₂ slider.
 - Inputs: NASA POWER hourly weather for 2025 at each region's weather point, and India's hourly demand for 2025 from the CSEP Electricity & Carbon Tracker.
