@@ -1,7 +1,6 @@
 <!--
-  Profile README. The headline and the card are SVG files made by scripts/build_profile.py.
-  .github/workflows/card.yml refreshes the card's GitHub figures every day, and
-  .github/workflows/snake.yml redraws the contribution snake at the bottom.
+  Profile README. The headline and the cards are SVG files made by scripts/build_profile.py.
+  The card has two layouts: wide for desktops and stacked for narrow screens.
 -->
 
 <p align="center">
@@ -14,20 +13,22 @@
 
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="./assets/dark_mode.svg">
-    <source media="(prefers-color-scheme: light)" srcset="./assets/light_mode.svg">
-    <img alt="A terminal-style card. On the left, a portrait of Kushal drawn in braille dots. On the right, under kushal@sachdeva: location New Delhi, India; builds robots, energy software and research prototypes; team VVS Ballers, RoboCupJunior Soccer; role team leader for electronics, firmware and CAD; RoboCup 2026, 9th (top 10) in Incheon, South Korea; won the ShriTeq Hackathon 2025 with EnerJee; IEEE Access paper, 2026, sole author; languages C++, Python, TypeScript, Solidity and Circom; boards Teensy 4.1, ESP32, Arduino and OpenMV H7; Fusion 360 and KiCad; FastAPI, React and HiGHS; email kushal.sach78@gmail.com; LinkedIn in/kushal-sachdeva-2a7609356; and this account's public repositories, commits and pull requests, counted daily." src="./assets/light_mode.svg">
+    <source media="(prefers-color-scheme: dark) and (min-width: 1012px)" srcset="./assets/dark_mode.svg">
+    <source media="(prefers-color-scheme: light) and (min-width: 1012px)" srcset="./assets/light_mode.svg">
+    <source media="(prefers-color-scheme: dark)" srcset="./assets/dark_mode-narrow.svg">
+    <source media="(prefers-color-scheme: light)" srcset="./assets/light_mode-narrow.svg">
+    <img alt="A terminal-style card: an ASCII-art portrait of Kushal, his head and shoulders drawn in dots, with a short summary of the details on this page, among them New Delhi, VVS Ballers and RoboCup 2026, EnerJee and the ShriTeq Hackathon, the IEEE Access paper, email and LinkedIn." src="./assets/light_mode.svg">
   </picture>
 </p>
 
-I'm a student in New Delhi who builds robots, energy software and research prototypes. I lead VVS Ballers, a two-person RoboCupJunior team whose robots placed 9th, in the top 10, at RoboCup 2026 in Incheon.
+I'm a student in New Delhi who builds robots, energy software and research prototypes. I lead VVS Ballers, a two-person RoboCupJunior team whose robots placed 9th at RoboCup 2026 in Incheon.
 
 <p align="center">
   <a href="https://www.linkedin.com/in/kushal-sachdeva-2a7609356">LinkedIn</a> ·
   <a href="mailto:kushal.sach78@gmail.com">Email</a> ·
   <a href="https://doi.org/10.1109/ACCESS.2026.3715111">IEEE Access paper</a> ·
   <a href="https://kushal-sachdeva78.github.io/EnerJee/">EnerJee live demo</a> ·
-  <a href="https://leetcode.com/u/Kushal-Sachdeva/">LeetCode</a>
+  <a href="https://leetcode.com/u/Kushal-Sachdeva/">LeetCode profile</a>
 </p>
 
 ## Projects
@@ -37,27 +38,29 @@ I'm a student in New Delhi who builds robots, energy software and research proto
     <td width="50%" valign="top">
       <a href="https://github.com/Kushal-Sachdeva78/VVS-Ballers-RoboCup"><img src="./assets/projects/vvs-ballers-robocup.jpg" alt="The two VVS Ballers robots, one white and one green, with the orange infrared ball"></a>
       <h3><a href="https://github.com/Kushal-Sachdeva78/VVS-Ballers-RoboCup">VVS-Ballers-RoboCup</a></h3>
-      <p>Autonomous soccer robots that placed 9th at RoboCup 2026 in Incheon. I lead the team and do the electronics, firmware and CAD.</p>
-      <p><a href="https://github.com/Kushal-Sachdeva78/VVS-Ballers-RoboCup">Code and boards</a> · <a href="https://www.republicworld.com/sports/two-students-two-self-built-robots-and-a-ninth-place-finish-at-the-robot-world-cup-2026-07-14-132303">Republic World</a></p>
+      <p>Autonomous robots for RoboCupJunior Soccer that placed 9th at RoboCup 2026 in Incheon. I lead the team and do the electronics, the firmware and much of the CAD; Darsh Goel handles the mechanical design and assembled both robots.</p>
+      <p><a href="https://github.com/Kushal-Sachdeva78/VVS-Ballers-RoboCup">Code and boards</a> · <a href="https://www.republicworld.com/sports/two-students-two-self-built-robots-and-a-ninth-place-finish-at-the-robot-world-cup-2026-07-14-132303">Republic World article</a></p>
     </td>
     <td width="50%" valign="top">
       <a href="https://github.com/Kushal-Sachdeva78/EnerJee"><img src="./assets/projects/enerjee.jpg" alt="EnerJee's home page: the 13 regions on a 3D satellite map of India"></a>
       <h3><a href="https://github.com/Kushal-Sachdeva78/EnerJee">EnerJee</a></h3>
-      <p>Plans solar, wind and battery storage for regions of India, hour by hour, with a linear program solved in the browser. Won the ShriTeq Hackathon in 2025.</p>
+      <p>Plans solar, wind and battery storage for 13 regions of India, hour by hour, with a linear program solved in the browser (rebuilt December 2026). An earlier version, with a greedy optimiser, won first place at the ShriTeq Hackathon in November 2025.</p>
       <p><a href="https://kushal-sachdeva78.github.io/EnerJee/">Live demo</a> · <a href="https://github.com/Kushal-Sachdeva78/EnerJee">Code</a></p>
     </td>
   </tr>
+</table>
+<table>
   <tr>
     <td width="50%" valign="top">
-      <a href="https://github.com/Kushal-Sachdeva78/RFID"><img src="./assets/projects/rfid.jpg" alt="The RFID board's KiCad layout next to the fabricated boards, silkscreened A Kushal Sachdeva Production"></a>
+      <a href="https://github.com/Kushal-Sachdeva78/RFID"><img src="./assets/projects/rfid.jpg" alt="The RFID board's KiCad layout next to the fabricated boards, silkscreened 'A Kushal Sachdeva Production'"></a>
       <h3><a href="https://github.com/Kushal-Sachdeva78/RFID">RFID</a></h3>
       <p>Tap a school ID card to log attendance and laptop loans. It is the prototype of the system my school now uses every day with 800+ students.</p>
-      <p><a href="https://github.com/Kushal-Sachdeva78/RFID">Code and board</a></p>
+      <p><a href="https://github.com/Kushal-Sachdeva78/RFID">Code and board</a> · <a href="https://github.com/Kushal-Sachdeva78/RFID#deployment">Deployment</a></p>
     </td>
     <td width="50%" valign="top">
       <a href="https://github.com/Kushal-Sachdeva78/K.A.D-Ballers-Genius-Olympiad"><img src="./assets/projects/kad-ballers-genius-olympiad.jpg" alt="The K.A.D Ballers robot: mecanum wheels, a gripper arm and a basket on a 3D-printed chassis"></a>
       <h3><a href="https://github.com/Kushal-Sachdeva78/K.A.D-Ballers-Genius-Olympiad">K.A.D-Ballers-Genius-Olympiad</a></h3>
-      <p>A phone-driven mecanum robot for the GENIUS Olympiad, where our team was a finalist. I did the electronics and code.</p>
+      <p>A phone-driven mecanum robot for the GENIUS Olympiad, where our team qualified as a finalist. I did the electronics and code; Aaryan Singhania did the CAD and Darsh Goel the assembly.</p>
       <p><a href="https://github.com/Kushal-Sachdeva78/K.A.D-Ballers-Genius-Olympiad">Code and models</a> · <a href="https://youtu.be/bjkdxhQIA2E">Video</a></p>
     </td>
   </tr>
@@ -67,17 +70,19 @@ Also on GitHub: [LeetCode](https://github.com/Kushal-Sachdeva78/LeetCode), my so
 
 ## Research
 
-**A Privacy-Focused, Post-Quantum-Oriented Digital Identity System Using Blockchain and Zero-Knowledge Proofs.** Kushal Sachdeva. *IEEE Access*, vol. 14, pp. 115040–115054, 2026. [doi:10.1109/ACCESS.2026.3715111](https://doi.org/10.1109/ACCESS.2026.3715111)
+**A Privacy-Focused, Post-Quantum-Oriented Digital Identity System Using Blockchain and Zero-Knowledge Proofs.** Kushal Sachdeva. *IEEE Access*, 2026. [doi:10.1109/ACCESS.2026.3715111](https://doi.org/10.1109/ACCESS.2026.3715111)
 
 - [PQ-Identity-Prototype](https://github.com/Kushal-Sachdeva78/PQ-Identity-Prototype) reproduces the paper: issue a credential, prove it in zero knowledge, revoke it, and watch the proof get rejected. It runs ML-DSA-44 and ML-KEM-512 through liboqs and a 21,715-constraint Groth16 circuit, and writes every benchmark to JSON.
 - [PQ-Identity-Prototype-v4](https://github.com/Kushal-Sachdeva78/PQ-Identity-Prototype-v4) holds the code and evidence for my follow-up study, *Auditing and Redesigning a Zero-Knowledge Digital Identity System*: issuance-bound credentials with post-quantum-signed statements.
+
+## More detail
 
 <details>
 <summary><b>VVS Ballers results by season</b></summary>
 
 | Season | Competition | Result |
 | --- | --- | --- |
-| 2025-26 | RoboCup 2026, Incheon, South Korea (Soccer Infrared) | 9th (top 10) |
+| 2025-26 | RoboCup 2026, Incheon, South Korea (Soccer Infrared) | 9th |
 | 2025-26 | Nationals, India | 1st |
 | 2025-26 | Regionals, India | Best Innovation Award |
 | 2024-25 | RoboCup 2025, Salvador, Brazil | Top 20 |
@@ -93,9 +98,9 @@ Press: [Republic World](https://www.republicworld.com/sports/two-students-two-se
 <details>
 <summary><b>Inside the robots</b></summary>
 
-Each subsystem has its own microcontroller. The IR, line, ultrasonic and camera boards talk to the main board over UART; every binary frame carries a CRC-8, and the IR link is plain ASCII.
+Every board except the power board has its own microcontroller. The IR, line, ultrasonic and camera boards talk to the main board over UART; every binary frame carries a CRC-8, and the IR link is plain ASCII.
 
-| Board | Microcontroller | Job |
+| Board | MCU | Job |
 | --- | --- | --- |
 | Main | Teensy 4.1 | Drive (4× DRV8263H), BNO055 IMU, kicker, all the links |
 | IR ring | Teensy 4.1 | 16× TSSP58038 for the ball's bearing and distance |
@@ -110,12 +115,12 @@ The attacker treats a side as the field boundary only when the line ring and the
 </details>
 
 <details>
-<summary><b>Inside EnerJee</b></summary>
+<summary><b>Inside EnerJee (December 2026 rebuild)</b></summary>
 
 - A linear program with 5,380 variables and 4,734 constraints, solved by HiGHS compiled to WebAssembly in a Web Worker and solved again as you move the cost-against-CO₂ slider.
 - Inputs: NASA POWER hourly weather for 2025 at each region's weather point, and India's hourly demand for 2025 from the CSEP Electricity & Carbon Tracker.
 - Thirteen regions, a Smart City mode that changes how a city uses power, a Methods page with the model as equations, and EnerJeePT, which answers questions from the plan's own figures without any API key.
-- 200 tests check that every plan meets demand in every hour, keeps the battery within its limits and is never beaten on the objective by the rule-of-thumb plan; CI runs them on Node 20 and 22.
+- 200 tests in three files, among them checks that every plan meets demand in every hour, keeps the battery within its limits and is never beaten on the objective by the rule-of-thumb plan. CI runs the suite on Node 20 and 22 and skips the 14 tests that need the raw national demand series, which is not in the repository.
 
 </details>
 
@@ -136,16 +141,8 @@ The attacker treats a side as the field boundary only when the line ring and the
 <summary><b>How this page is made</b></summary>
 
 - The headline and the card are SVG files written by [`scripts/build_profile.py`](https://github.com/Kushal-Sachdeva78/Kushal-Sachdeva78/blob/main/scripts/build_profile.py), which needs nothing beyond Python's standard library. The text is DejaVu Sans Mono, embedded as a small subset so it looks the same everywhere.
-- The portrait is the photo behind my GitHub avatar, cut out and turned into braille dots with Atkinson dithering by [`scripts/portrait.py`](https://github.com/Kushal-Sachdeva78/Kushal-Sachdeva78/blob/main/scripts/portrait.py). [`scripts/make_assets.py`](https://github.com/Kushal-Sachdeva78/Kushal-Sachdeva78/blob/main/scripts/make_assets.py) remakes it, the font subsets and the project pictures.
-- [A daily workflow](https://github.com/Kushal-Sachdeva78/Kushal-Sachdeva78/blob/main/.github/workflows/card.yml) asks the GitHub GraphQL API for the card's figures and commits only when they change. [Another one](https://github.com/Kushal-Sachdeva78/Kushal-Sachdeva78/blob/main/.github/workflows/snake.yml) draws the snake below from my contribution graph with [Platane/snk](https://github.com/Platane/snk).
-- Each image follows GitHub's light or dark theme through `<picture>`, and the animations stay still if your system asks for reduced motion.
+- The portrait is the photo behind my GitHub avatar, cut out and turned into ASCII-style art made of Unicode braille characters (each a 2 × 4 grid of dots) with Atkinson dithering by [`scripts/portrait.py`](https://github.com/Kushal-Sachdeva78/Kushal-Sachdeva78/blob/main/scripts/portrait.py). [`scripts/make_assets.py`](https://github.com/Kushal-Sachdeva78/Kushal-Sachdeva78/blob/main/scripts/make_assets.py) remakes it, the font subsets and the project pictures.
+- The headline and the card follow GitHub's light or dark theme through `<picture>`. On screens narrower than 1012 px the card is stacked, with the portrait above the text, unless GitHub is set to a single theme instead of syncing with your system.
+- The headline types its lines once and stops, and the cursors stop blinking after about five seconds. If your system asks for reduced motion, both show a still frame from the start.
 
 </details>
-
-<p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/Kushal-Sachdeva78/Kushal-Sachdeva78/output/github-snake-dark.svg">
-    <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/Kushal-Sachdeva78/Kushal-Sachdeva78/output/github-snake.svg">
-    <img alt="A snake moving across my GitHub contribution graph, eating each day's square" src="https://raw.githubusercontent.com/Kushal-Sachdeva78/Kushal-Sachdeva78/output/github-snake.svg">
-  </picture>
-</p>

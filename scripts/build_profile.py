@@ -1,31 +1,26 @@
 #!/usr/bin/env python3
-"""Build the profile's headline and terminal card.
+"""Build the profile's headline and terminal cards.
 
-    python scripts/build_profile.py           # use the figures saved in scripts/data/stats.json
-    python scripts/build_profile.py --fetch   # ask the GitHub GraphQL API for today's figures first
-                                              # (needs GITHUB_TOKEN; the daily workflow does this)
+    python scripts/build_profile.py
 
-Writes assets/headline-dark.svg, assets/headline-light.svg, assets/dark_mode.svg and
-assets/light_mode.svg. Only the standard library is needed. The inputs in scripts/data (the
-braille portraits and the font subsets) come from scripts/make_assets.py. The output depends on
-nothing but those inputs, so a run with unchanged figures writes byte-identical files and the
-workflow has nothing to commit.
+Writes assets/headline-dark.svg and assets/headline-light.svg, the wide cards
+assets/dark_mode.svg and assets/light_mode.svg, and the stacked cards for narrow screens,
+assets/dark_mode-narrow.svg and assets/light_mode-narrow.svg. Only the standard library is needed.
+The inputs in scripts/data (the braille portraits and the font subsets) come from
+scripts/make_assets.py. The output depends on nothing but those inputs and the tables below, so
+running it again without changes writes byte-identical files.
 
-Everything the card says is in the tables below; each line has to fit in CARD_COLS characters.
+Everything the cards say is in the tables below; each line has to fit in its card's columns.
 """
 from __future__ import annotations
 
-import argparse
 import base64
-import json
 import os
-import sys
 from xml.sax.saxutils import escape
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DATA = os.path.join(ROOT, "scripts", "data")
 ASSETS = os.path.join(ROOT, "assets")
-STATS = os.path.join(DATA, "stats.json")
 
 USER, HOST = "kushal", "sachdeva"
 
@@ -33,8 +28,8 @@ ABOUT = [
     ("Location", "New Delhi, India"),
     ("Builds", "robots, energy software, research prototypes"),
     ("Team", "VVS Ballers, RoboCupJunior Soccer"),
-    ("Role", "team leader: electronics, firmware, CAD"),
-    ("RoboCup 2026", "9th (top 10), Incheon, South Korea"),
+    ("Role", "team leader; electronics, firmware, CAD"),
+    ("RoboCup 2026", "9th, Incheon, South Korea"),
     ("Hackathon", "won ShriTeq 2025 with EnerJee"),
     ("Paper", "IEEE Access, 2026, sole author"),
 ]
@@ -48,14 +43,18 @@ CONTACT = [
     ("Email", "kushal.sach78@gmail.com"),
     ("LinkedIn", "in/kushal-sachdeva-2a7609356"),
 ]
-# label, key in stats.json
-FIGURES = [
-    ("Public repos", "repos"),
-    ("Commits", "commits"),
-    ("Pull requests", "pull_requests"),
+# The stacked card for phones keeps the essentials, in lines short enough for its narrower column.
+ABOUT_NARROW = [
+    ("Location", "New Delhi, India"),
+    ("Team", "VVS Ballers, RoboCupJunior Soccer"),
+    ("Role", "leader; electronics, firmware, CAD"),
+    ("RoboCup 2026", "9th, Incheon, South Korea"),
+    ("Hackathon", "won ShriTeq 2025 with EnerJee"),
+    ("Paper", "IEEE Access, 2026, sole author"),
 ]
 
-# The headline types these out one after another, then starts again.
+# The headline types these out and deletes them one after another, once, then types the first
+# line again and stops on it.
 TAGLINES = [
     "I build robots that play football.",
     "I design PCBs and write their firmware.",
@@ -81,15 +80,16 @@ THEMES = {
 ADVANCE = 1233 / 2048
 FONT_STACK = "'Card Mono','DejaVu Sans Mono',Menlo,Consolas,'Liberation Mono',monospace"
 
-# Card geometry (px).
-CARD_FONT = 15
-CARD_COLS = 56            # characters per line on the right
-LINE_H = 19
-CELL_W = 8.0              # portrait cell; a cell is twice as tall as it is wide (2 x 4 dots)
-PAD = 24
-GAP = 36
+# Card geometry (px). The wide card puts the portrait beside the text; the narrow one, shown on
+# phones, puts it above the text. A portrait cell is twice as tall as it is wide (2 x 4 dots).
+# `lines` is what follows the user@host header; None is a blank line.
+CARDS = {
+    "wide": dict(font=15, cols=56, line_h=21, cell_w=8.0, gap=36, lines=ABOUT + [None] + TOOLS),
+    "narrow": dict(font=16, cols=43, line_h=21, cell_w=7.0, gap=22, lines=ABOUT_NARROW),
+}
+PAD = 24                  # left and right margin
 BAR_H = 30
-TOP = 20                  # space between the title bar and the content
+TOP = 20                  # space between the title bar and the content, and below the content
 
 
 def n(v: float) -> str:
@@ -140,57 +140,60 @@ def kv(key: str, value: str, width: int) -> tuple[str, str, str]:
     return key + ":", " " + "." * dots + " ", value
 
 
-def fmt(v) -> str:
-    return f"{v:,}" if isinstance(v, int) else str(v)
-
-
-def card_svg(theme: str, stats: dict, css_fonts: str) -> str:
+def card_svg(theme: str, layout: str, css_fonts: str) -> str:
     t = THEMES[theme]
-    adv = ADVANCE * CARD_FONT
+    g = CARDS[layout]
+    font, cols, line_h, cell_w, gap = g["font"], g["cols"], g["line_h"], g["cell_w"], g["gap"]
+    adv = ADVANCE * font
     portrait = read_portrait(theme)
-    cols, rows = max(map(len, portrait)), len(portrait)
-    pw, ph = cols * CELL_W, rows * 2 * CELL_W
-    px, py = PAD, BAR_H + TOP
-    tx = px + pw + GAP
-    text_w = CARD_COLS * adv
-    width = round(tx + text_w + PAD)
+    pw, ph = max(map(len, portrait)) * cell_w, len(portrait) * 2 * cell_w
+    text_w = cols * adv
 
-    # The right-hand column, as (kind, payload) entries, one per line.
+    # The text column, as (kind, payload) entries, one per line.
     entries: list[tuple[str, object]] = [("header", None)]
-    entries += [("kv", kv(k, v, CARD_COLS)) for k, v in ABOUT]
-    entries.append(("blank", None))
-    entries += [("kv", kv(k, v, CARD_COLS)) for k, v in TOOLS]
+    entries += [("blank", None) if item is None else ("kv", kv(*item, cols)) for item in g["lines"]]
     entries.append(("rule", "contact"))
-    entries += [("kv", kv(k, v, CARD_COLS)) for k, v in CONTACT]
-    entries.append(("rule", "github"))
-    entries += [("kv", kv(label, fmt(stats[key]), CARD_COLS)) for label, key in FIGURES]
+    entries += [("kv", kv(k, v, cols)) for k, v in CONTACT]
     entries.append(("blank", None))
     entries.append(("prompt", None))
+    text_h = (len(entries) - 1) * line_h + font
 
-    text_h = (len(entries) - 1) * LINE_H + CARD_FONT
-    content_h = max(ph, text_h)
-    height = round(BAR_H + TOP + content_h + TOP)
-    base0 = py + round(CARD_FONT * 0.93)   # first baseline: cap height below the content top
+    if layout == "wide":     # portrait on the left, text on the right, centred against each other
+        tx = PAD + pw + gap
+        width = round(tx + text_w + PAD)
+        content_h = max(ph, text_h)
+        height = round(BAR_H + TOP + content_h + TOP)
+        px, py = PAD, BAR_H + TOP + (content_h - ph) / 2
+        text_top = BAR_H + TOP + (content_h - text_h) / 2
+        where = "On the left, an ASCII-art portrait of Kushal Sachdeva, drawn in dots. On the right: "
+    else:                    # portrait on top, centred, text below it
+        tx = PAD
+        width = round(PAD + text_w + PAD)
+        px, py = (width - pw) / 2, BAR_H + TOP
+        text_top = py + ph + gap
+        height = round(text_top + text_h + TOP)
+        where = "At the top, an ASCII-art portrait of Kushal Sachdeva, drawn in dots. Below it: "
+    base0 = text_top + round(font * 0.93)   # first baseline: cap height below the top of the text
 
     out: list[str] = []
     w = out.append
     w(f'<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="{height}" '
       f'viewBox="0 0 {width} {height}" role="img" aria-labelledby="t d" xml:space="preserve">')
     w(f"<title id=\"t\">{USER}@{HOST}</title>")
-    alt = ("A terminal-style card. On the left, a portrait of Kushal Sachdeva drawn in braille dots. "
-           "On the right: " + "; ".join(f"{k}: {v}" for k, v in ABOUT + TOOLS + CONTACT) + "; "
-           + "; ".join(f"{label}: {fmt(stats[key])}" for label, key in FIGURES) + ".")
+    said = [item for item in g["lines"] if item is not None] + CONTACT
+    alt = "A terminal-style card. " + where + "; ".join(f"{k}: {v}" for k, v in said) + "."
     w(f"<desc id=\"d\">{escape(alt)}</desc>")
     w("<style>")
     w(css_fonts)
-    w(f"text{{font-family:{FONT_STACK};font-size:{CARD_FONT}px;white-space:pre;fill:{t['text']}}}"
+    w(f"text{{font-family:{FONT_STACK};font-size:{font}px;white-space:pre;fill:{t['text']}}}"
       f".k{{fill:{t['key']}}}.v{{fill:{t['value']}}}.l{{fill:{t['leader']}}}.m{{fill:{t['dim']}}}"
       f".u{{fill:{t['user']};font-weight:700}}.h{{fill:{t['host']};font-weight:700}}"
-      f".p{{fill:none;stroke:{t['portrait']};stroke-width:{n(CELL_W * 0.36)};stroke-linecap:round}}")
-    # Boot sequence: the portrait prints row by row, the lines follow, then the cursor blinks.
-    # It plays once per page view and is switched off for anyone who asks for reduced motion.
+      f".p{{fill:none;stroke:{t['portrait']};stroke-width:{n(cell_w * 0.36)};stroke-linecap:round}}")
+    # Boot sequence: the portrait prints row by row and the lines follow, once per page view; the
+    # cursor blinks five times and then stays on. Anyone who asks for reduced motion gets the
+    # finished card at once.
     w("@keyframes in{from{opacity:0}}@keyframes blink{50%{opacity:0}}"
-      ".a{animation:in .45s ease-out backwards}.c{animation:blink 1.1s step-end infinite}"
+      ".a{animation:in .45s ease-out backwards}.c{animation:blink 1.1s step-end 5}"
       "@media (prefers-reduced-motion:reduce){.a,.c{animation:none}}")
     w("</style>")
 
@@ -204,15 +207,13 @@ def card_svg(theme: str, stats: dict, css_fonts: str) -> str:
     for i, colour in enumerate(t["buttons"]):
         w(f'<circle cx="{20 + 18 * i}" cy="{BAR_H / 2}" r="5.5" fill="{colour}"/>')
     w(f'<text x="{n(width / 2)}" y="{n(BAR_H / 2 + 4.5)}" text-anchor="middle" class="m" '
-      f'style="font-size:13px">{USER}@{HOST}: ~</text>')
+      f'style="font-size:{round(font * 13 / 15)}px">{USER}@{HOST}: ~</text>')
 
-    # Portrait, vertically centred against the text column.
-    py_c = py + (content_h - ph) / 2
-    for r, d in enumerate(portrait_rows(portrait, px, py_c, CELL_W)):
+    for r, d in enumerate(portrait_rows(portrait, px, py, cell_w)):
         if d:
             w(f'<path class="p a" style="animation-delay:{n(0.03 * r)}s" d="{d}"/>')
 
-    y = base0 + (content_h - text_h) / 2
+    y = base0
     for i, (kind, payload) in enumerate(entries):
         delay = f'style="animation-delay:{n(0.25 + 0.07 * i)}s"'
         if kind == "header":
@@ -235,9 +236,9 @@ def card_svg(theme: str, stats: dict, css_fonts: str) -> str:
             prompt = f"{USER}@{HOST}:~$"
             w(f'<g class="a" {delay}><text x="{n(tx)}" y="{n(y)}"><tspan class="u">{USER}@{HOST}</tspan>'
               f':<tspan class="h">~</tspan>$</text>'
-              f'<rect class="c" x="{n(tx + (len(prompt) + 1) * adv)}" y="{n(y - CARD_FONT * 0.8)}" '
-              f'width="{n(adv)}" height="{n(CARD_FONT * 1.05)}" fill="{t["text"]}"/></g>')
-        y += LINE_H
+              f'<rect class="c" x="{n(tx + (len(prompt) + 1) * adv)}" y="{n(y - font * 0.8)}" '
+              f'width="{n(adv)}" height="{n(font * 1.05)}" fill="{t["text"]}"/></g>')
+        y += line_h
     w("</svg>")
     return "\n".join(out) + "\n"
 
@@ -253,25 +254,31 @@ def headline_svg(theme: str, css_fonts: str) -> str:
     def start_x(line: str) -> float:
         return (width - (len(line) + 2) * adv) / 2
 
-    # One shared cycle: type a line, hold it, delete it, pause, then the next line.
-    type_s, hold_s, delete_s, pause_s = 0.055, 1.8, 0.022, 0.35
-    spans, clock = [], 0.0
-    for line in TAGLINES:
-        spans.append(clock)
-        clock += len(line) * type_s + hold_s + len(line) * delete_s + pause_s
-    total = clock
+    # Type a line, hold it, delete it, pause, then the next line. After the last one the first line
+    # is typed once more and kept, so the animation ends where the reduced-motion version starts.
+    type_s, hold_s, delete_s, pause_s, tail_s = 0.055, 2.5, 0.022, 0.35, 0.5
+    sequence = [(i, True) for i in range(len(TAGLINES))] + [(0, False)]   # (line, deleted after?)
+    starts, clock = [], 0.0
+    for i, deleted in sequence:
+        starts.append(clock)
+        clock += len(TAGLINES[i]) * type_s
+        if deleted:
+            clock += hold_s + len(TAGLINES[i]) * delete_s + pause_s
+    total = clock + tail_s
 
-    def steps(line: str, start: float) -> list[tuple[float, int]]:
-        """(time, characters showing) for one line: typed one by one, held, deleted."""
+    def steps(line: str, start: float, deleted: bool) -> list[tuple[float, int]]:
+        """(time, characters showing) for one appearance of a line: typed one by one, then
+        held and deleted unless it is the last."""
         out = [(start + k * type_s, k) for k in range(1, len(line) + 1)]
-        gone = start + len(line) * type_s + hold_s
-        out += [(gone + (len(line) - k) * delete_s, k) for k in range(len(line) - 1, -1, -1)]
+        if deleted:
+            gone = start + len(line) * type_s + hold_s
+            out += [(gone + (len(line) - k) * delete_s, k) for k in range(len(line) - 1, -1, -1)]
         return out
 
     def smil(points: list[tuple[float, str]]) -> str:
-        """Discrete SMIL timing over the whole cycle; times must rise strictly."""
+        """Discrete SMIL timing that plays once and holds its last value; times must rise strictly."""
         pts = sorted(dict(points).items())
-        return (f'dur="{n(total)}s" repeatCount="indefinite" calcMode="discrete" '
+        return (f'dur="{n(total)}s" fill="freeze" calcMode="discrete" '
                 f'values="{";".join(v for _, v in pts)}" '
                 f'keyTimes="{";".join(f"{x / total:.5f}" for x, _ in pts)}"')
 
@@ -294,9 +301,12 @@ def headline_svg(theme: str, css_fonts: str) -> str:
     # Typing is SMIL (it runs inside an <img>); each line is revealed by a clip that widens
     # one character at a time and narrows again.
     w("<defs>")
-    for i, (line, start) in enumerate(zip(TAGLINES, spans)):
+    for i, line in enumerate(TAGLINES):
         x0 = start_x(line) + 2 * adv
-        pts = [(0.0, "0")] + [(tm, n(k * adv)) for tm, k in steps(line, start)]
+        pts = [(0.0, "0")]
+        for (j, deleted), start in zip(sequence, starts):
+            if j == i:
+                pts += [(tm, n(k * adv)) for tm, k in steps(line, start, deleted)]
         w(f'<clipPath id="c{i}"><rect x="{n(x0)}" y="{base_y - size}" height="{size + 10}" width="0">'
           f'<animate attributeName="width" {smil(pts)}/></rect></clipPath>')
     w("</defs>")
@@ -304,22 +314,23 @@ def headline_svg(theme: str, css_fonts: str) -> str:
     first = start_x(TAGLINES[0])
     w('<g class="moving">')
     # The prompt jumps to where each line starts.
-    prompt = [(start, f"{n(start_x(line) - first)} 0") for line, start in zip(TAGLINES, spans)]
+    prompt = [(start, f"{n(start_x(TAGLINES[j]) - first)} 0") for (j, _), start in zip(sequence, starts)]
     w(f'<text class="s g" x="{n(first)}" y="{base_y}">$'
       f'<animateTransform attributeName="transform" type="translate" {smil(prompt)}/></text>')
     for i, line in enumerate(TAGLINES):
         w(f'<text class="s" x="{n(start_x(line) + 2 * adv)}" y="{base_y}" clip-path="url(#c{i})">'
           f"{escape(line)}</text>")
-    # The cursor sits just after the last character showing, and blinks.
+    # The cursor sits just after the last character showing. It blinks for the first five seconds
+    # and then stays on.
     cur = [(0.0, "0 0")]
-    for line, start in zip(TAGLINES, spans):
-        dx = start_x(line) - first
+    for (j, deleted), start in zip(sequence, starts):
+        dx = start_x(TAGLINES[j]) - first
         cur.append((start, f"{n(dx)} 0"))
-        cur += [(tm, f"{n(dx + k * adv)} 0") for tm, k in steps(line, start)]
+        cur += [(tm, f"{n(dx + k * adv)} 0") for tm, k in steps(TAGLINES[j], start, deleted)]
     w(f'<rect x="{n(first + 2 * adv + 2)}" y="{n(base_y - size * 0.8)}" width="{n(adv * 0.55)}" '
       f'height="{n(size * 1.02)}" fill="{t["value"]}">'
       f'<animateTransform attributeName="transform" type="translate" {smil(cur)}/>'
-      f'<animate attributeName="opacity" values="1;0" dur="1s" calcMode="discrete" repeatCount="indefinite"/>'
+      f'<animate attributeName="opacity" values="1;0" dur="1s" calcMode="discrete" repeatCount="5"/>'
       f"</rect>")
     w("</g>")
     # Reduced motion: the first line, typed out, and no cursor.
@@ -341,31 +352,20 @@ def write(path: str, text: str) -> bool:
     return True
 
 
-def main(argv=None) -> int:
-    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--fetch", action="store_true", help="refresh scripts/data/stats.json from the GitHub API")
-    args = ap.parse_args(argv)
-
-    if args.fetch:
-        sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-        import github_stats
-        stats = github_stats.fetch(github_stats.LOGIN, github_stats.token_from_env())
-        write(STATS, json.dumps(stats, indent=2) + "\n")
-    with open(STATS, encoding="utf-8") as fh:
-        stats = json.load(fh)
-
+def main() -> int:
     css = font_css()
     os.makedirs(ASSETS, exist_ok=True)
     outputs = {
-        "dark_mode.svg": card_svg("dark", stats, css),
-        "light_mode.svg": card_svg("light", stats, css),
+        "dark_mode.svg": card_svg("dark", "wide", css),
+        "light_mode.svg": card_svg("light", "wide", css),
+        "dark_mode-narrow.svg": card_svg("dark", "narrow", css),
+        "light_mode-narrow.svg": card_svg("light", "narrow", css),
         "headline-dark.svg": headline_svg("dark", css),
         "headline-light.svg": headline_svg("light", css),
     }
     for name, svg in outputs.items():
         changed = write(os.path.join(ASSETS, name), svg)
         print(f"{'wrote' if changed else 'unchanged'} assets/{name} ({len(svg.encode()):,} bytes)")
-    print("figures:", ", ".join(f"{k} {fmt(v)}" for k, v in stats.items()))
     return 0
 
 

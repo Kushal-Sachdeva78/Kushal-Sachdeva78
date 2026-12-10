@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Make the inputs that build_profile.py turns into the card and headline.
+"""Make the inputs that build_profile.py turns into the cards and headline.
 
     python scripts/make_assets.py                 # everything
     python scripts/make_assets.py portrait fonts  # only some of it
@@ -12,7 +12,7 @@ thumbnails  the project pictures in assets/projects/: each one is fetched from i
             cropped to 4:3 and saved at 800 x 600 without metadata
 
 Needs Pillow and numpy (portrait, thumbnails) and fontTools (fonts). Run it again only when one
-of these inputs should change; the daily workflow does not need it.
+of these inputs should change, then run scripts/build_profile.py.
 """
 from __future__ import annotations
 
