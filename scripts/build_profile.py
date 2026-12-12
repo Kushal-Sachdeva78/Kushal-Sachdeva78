@@ -29,7 +29,7 @@ ABOUT = [
     ("Builds", "robots, energy software, research prototypes"),
     ("Team", "VVS Ballers, RoboCupJunior Soccer"),
     ("Role", "team leader; electronics, firmware, CAD"),
-    ("RoboCup 2026", "9th, Incheon, South Korea"),
+    ("RoboCup 2026", "Top 10, Incheon, S. Korea"),
     ("Hackathon", "won ShriTeq 2025 with EnerJee"),
     ("Paper", "IEEE Access, 2026, sole author"),
 ]
@@ -48,7 +48,7 @@ ABOUT_NARROW = [
     ("Location", "New Delhi, India"),
     ("Team", "VVS Ballers, RoboCupJunior Soccer"),
     ("Role", "leader; electronics, firmware, CAD"),
-    ("RoboCup 2026", "9th, Incheon, South Korea"),
+    ("RoboCup 2026", "Top 10, Incheon, S. Korea"),
     ("Hackathon", "won ShriTeq 2025 with EnerJee"),
     ("Paper", "IEEE Access, 2026, sole author"),
 ]

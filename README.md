@@ -21,7 +21,7 @@
   </picture>
 </p>
 
-I'm a student in New Delhi who builds robots, energy software and research prototypes. I lead VVS Ballers, a two-person RoboCupJunior team whose robots placed 9th at RoboCup 2026 in Incheon.
+I'm a student in New Delhi who builds robots, energy software and research prototypes. I lead VVS Ballers, a two-person RoboCupJunior team whose robots finished in the top 10 at RoboCup 2026 in Incheon.
 
 <p align="center">
   <a href="https://www.linkedin.com/in/kushal-sachdeva-2a7609356">LinkedIn</a> ·
@@ -38,7 +38,7 @@ I'm a student in New Delhi who builds robots, energy software and research proto
     <td width="50%" valign="top">
       <a href="https://github.com/Kushal-Sachdeva78/VVS-Ballers-RoboCup"><img src="./assets/projects/vvs-ballers-robocup.jpg" alt="The two VVS Ballers robots, one white and one green, with the orange infrared ball"></a>
       <h3><a href="https://github.com/Kushal-Sachdeva78/VVS-Ballers-RoboCup">VVS-Ballers-RoboCup</a></h3>
-      <p>Autonomous robots for RoboCupJunior Soccer that placed 9th at RoboCup 2026 in Incheon. I lead the team and do the electronics, the firmware and much of the CAD; Darsh Goel handles the mechanical design and assembled both robots.</p>
+      <p>Autonomous robots for RoboCupJunior Soccer that finished in the top 10 at RoboCup 2026 in Incheon. I lead the team and did the electronics, firmware and CAD; Darsh Goel assembled both robots, set the sensor positions and helped design the omni wheels.</p>
       <p><a href="https://github.com/Kushal-Sachdeva78/VVS-Ballers-RoboCup">Code and boards</a> · <a href="https://www.republicworld.com/sports/two-students-two-self-built-robots-and-a-ninth-place-finish-at-the-robot-world-cup-2026-07-14-132303">Republic World article</a></p>
     </td>
     <td width="50%" valign="top">
@@ -82,7 +82,7 @@ Also on GitHub: [LeetCode](https://github.com/Kushal-Sachdeva78/LeetCode), my so
 
 | Season | Competition | Result |
 | --- | --- | --- |
-| 2025-26 | RoboCup 2026, Incheon, South Korea (Soccer Infrared) | 9th |
+| 2025-26 | RoboCup 2026, Incheon, South Korea (Soccer Infrared) | Top 10 (9th place) |
 | 2025-26 | Nationals, India | 1st |
 | 2025-26 | Regionals, India | Best Innovation Award |
 | 2024-25 | RoboCup 2025, Salvador, Brazil | Top 20 |
